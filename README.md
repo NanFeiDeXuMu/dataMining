@@ -2,6 +2,35 @@
 
 城市出行数据体检与探索台：从真实原始数据得到可复核的观察，为学期项目提供数据基础。
 
+## Reproduce the Group 24 results
+
+Run these commands from the directory containing this README. To inspect the packaged evidence with Python 3.12, run:
+
+```shell
+python -m poster_study.check
+```
+
+This offline check uses the Python standard library. It compares the packaged files with the clean-rebuild receipt, then counts the **same January directions** passing in both February and March. Expected counts are **811/887** default directions, **4/4** poster directions and **5/6** routes in the retrospective Queens comparison. The output also gives the January JFK trip count and both support denominators.
+
+To rebuild the data and reproduce the exports from NYC TLC records, use the following commands in PowerShell on Windows. The first installation and download require network access. The three local input snapshots can subsequently be rebuilt offline with `python -m urbanpulse build --month YYYY-MM` using the project environment.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+foreach ($month in '2025-01', '2025-02', '2025-03') {
+    .\.venv\Scripts\python.exe -m urbanpulse prepare --month $month
+    if ($LASTEXITCODE -ne 0) { throw "Failed to prepare $month" }
+}
+.\.venv\Scripts\python.exe -m poster_study freeze
+.\.venv\Scripts\python.exe -m poster_study validate
+```
+
+The January rule list and thresholds are in the [discovery lock](poster_study/frozen/lock.json) and [protocol](poster_study/protocol.json). Inspect [monthly rule retention](poster_study/results/retention.csv), [the JFK counts and denominators](poster_study/results/jfk_case.csv), or [all six local routes by month](poster_study/results/retrospective/route_support.csv). To repeat the independent raw-data check, run `.\.venv\Scripts\python.exe -m poster_study.verify` after preparing all three months. Data sources and SHA-256 hashes are recorded in the [manifest](poster_study/results/manifest.json).
+
+跨月实验使用 1 月发现的候选，直接复算 2、3 月的行程记录。[跨月规则与 JFK 路线结果](poster_study/README.md)
+
+## 项目状态
+
 当前版本 v0.3.1：双向置信度、Kulc、IR、四格列联表、独立计数核对、分页和完整导出，以及下一小时区域行程数预测、严格时间切分和误差回溯。已完成范围与真实结果见 [当前状态](CURRENT_STATUS.md)，后续工作见 [L3/L4 优化路线](docs/L3_L4_OPTIMIZATION_ROADMAP.md)。
 
 ## 快速运行
@@ -23,7 +52,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-`requirements.lock.txt` 记录验证环境的精确版本；`requirements.txt` 是可兼容升级的依赖范围。数据下载需要联网，下载后分析可离线运行。数据、虚拟环境、课件、临时目录和派生文件不进入 Git。
+`requirements.lock.txt` 记录验证环境的精确版本，`requirements.txt` 是可兼容升级的依赖范围。原始行程、月度数据库、虚拟环境和课件保存在本地。课程实验的聚合结果和复现记录在 `poster_study/`。
 
 ## 可以做什么
 
@@ -126,7 +155,7 @@ $urbanpulseTestPath = Join-Path (Get-Location) ('tmp/pytest-' + [guid]::NewGuid(
 - 预测目标是下一小时已记录上车行程数，不等于全部真实需求；所有历史特征止于目标小时前一小时。
 - 预测按时间切分且不打乱；验证集选择参数，测试集只在最终重拟合后评价一次。
 - 验证和测试采用滚动一步评价：模型保持固定，已经发生的真实观测可进入后续小时的滞后特征。
-- 当前只有一个月，测试指标用于验证实现，不足以证明跨月份泛化；不使用对大量零值不稳健的 MAPE。
+- 海报中的预测指标取自 2025 年 1 月 27–31 日的滚动一步测试。2–3 月的课程验证衡量固定关联规则和路线份额的稳定性。
 
 ## 代码导航
 

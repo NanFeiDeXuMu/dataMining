@@ -1,0 +1,44 @@
+{
+  "byte_identical": {
+    "frozen": {
+      "january_rules.csv": "73cf363c4d343857fe628bc8490bb9f54f4942448ef2000d93c849202a7cb376",
+      "lock.json": "2f7014e073567ee3d22e041b56d07b90aa168563bfffc369c7c234ef1f734f97"
+    },
+    "results": {
+      "all_rules.csv": "17acd850ce6ad0099c7c251cbf47048894198828225bb998bc15f3a72845ecef",
+      "jfk_case.csv": "c530b24be9ac2b229a27e29120e6c690906db7e0d0b5797c5379a1c849da43a2",
+      "manifest.json": "30757752c502ce66c554fbd0f5754ad9a1031704dbf8b68046e74659a34ee48c",
+      "poster_rules.csv": "25bbf7b3ff3b9ac056fe5f98b42a034259f9a5225c967dfe0e3f661f999073a5",
+      "retention.csv": "80dd623232a579357c14c34f161f5907dbe92f1f45977a3084806a879255d98f"
+    },
+    "results/retrospective": {
+      "route_support.csv": "3fdb1825e494aa726a5a0b83e9fe5de162f2299b05a3989562646f1e293ebb04"
+    }
+  },
+  "python": "3.12.13",
+  "python_socket_networking_blocked_in_rebuild": true,
+  "raw_checks": "Each case checked N, nA, nB, nAB; four poster directions and two JFK denominators.",
+  "raw_recount_cases_per_month": {
+    "2025-01": 6,
+    "2025-02": 6,
+    "2025-03": 6
+  },
+  "requirements_sha256": "b9aec8f8535a9c284cccfe0ce0448c206c42577027c094020af35b964f7d4089",
+  "retrospective_raw_route_months_checked": 18,
+  "source_sha256": {
+    "poster_study/__init__.py": "1df0192a60908b1247a5843b408215b78d5fcd6611179194956937127de9e833",
+    "poster_study/__main__.py": "a61781b935077e5f549575827b65c1dc3a5e2303191bb0e22ca0372903d4b598",
+    "poster_study/check.py": "621632195382e5cf8e0050d1c17439b2b0418cf72e3d11f6da801c7be8164843",
+    "poster_study/route_comparison.sql": "b7bf8ebe44eba6e6f4cab932f2cbc3757e3d8c596790c016fc7f11ac970d66ef",
+    "poster_study/verify.py": "0269a5f50a019b8e7e90ccee881d00533c6e8adf9d916c487b6d47bb2c1f89e2",
+    "urbanpulse/__init__.py": "1099b578724d36ecaaa1b843a0170cbd715cc59e96d89b7eb8ff679247211812",
+    "urbanpulse/__main__.py": "7d2d2efa43d7ee819108a36aa024cf187989398e1b63a9551a31fe5d9405e8e8",
+    "urbanpulse/analytics.py": "1ac44f2f4afcf89b6aea51257295b77e9370ebf5aaeabd212768886bb2463960",
+    "urbanpulse/config.py": "144611c2d4a88ef4d09c2aa8eb755b1d13db666fe23737b4c0d6dfeeaba60a94",
+    "urbanpulse/download.py": "9c2f33ebffa7e20d74591d28d4a7ec9724258c88ea406b550c357b062a3d94fd",
+    "urbanpulse/forecasting.py": "08009d268fee3715665fa476ed26b83720872e60b27d3c1aabd74bd4e77b3215",
+    "urbanpulse/patterns.py": "d9195ad98114f103a513aaa14a17d967c88c02a166c96d4bbb252f67347ef2fe",
+    "urbanpulse/pipeline.py": "74c3d12aaec77726aab15ef6e5ebd9f9a64b74d714267fc64dccd55f554467b2"
+  },
+  "started_with": "raw TLC inputs, source code and fixed protocol; no frozen rules, processed data or results"
+}

@@ -1,0 +1,9 @@
+# Frozen inputs and replay outputs are compared byte for byte across worktrees.
+*.json text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
+
+# Keep the two full machine-generated tables collapsed in GitHub's review view.
+frozen/january_rules.csv linguist-generated=true
+results/all_rules.csv linguist-generated=true

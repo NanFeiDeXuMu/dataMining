@@ -1,0 +1,13 @@
+﻿month,cohort,frozen_directions,retained,below_threshold,retention
+2025-01,all_january_directions,5182,5182,0,1
+2025-01,january_default,887,887,0,1
+2025-01,january_spatial,6,6,0,1
+2025-01,poster_four,4,4,0,1
+2025-02,all_january_directions,5182,4990,192,0.962948668468
+2025-02,january_default,887,827,60,0.932356257046
+2025-02,january_spatial,6,6,0,1
+2025-02,poster_four,4,4,0,1
+2025-03,all_january_directions,5182,5066,116,0.977614820533
+2025-03,january_default,887,829,58,0.934611048478
+2025-03,january_spatial,6,6,0,1
+2025-03,poster_four,4,4,0,1

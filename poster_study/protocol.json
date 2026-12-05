@@ -1,0 +1,15 @@
+{
+  "discovery": "2025-01",
+  "validation": ["2025-02", "2025-03"],
+  "prior_exposure": {"2025-02": "Poster rules and JFK case checked during the earlier review.", "2025-03": "Added before inspecting outcomes."},
+  "min_support": 0.01,
+  "default_min_confidence": 0.35,
+  "min_lift": 1.05,
+  "max_items": 3,
+  "poster_top_k": 4,
+  "jfk_stratum": {"pickup_borough": "Queens", "first_hour": 16, "last_hour": 19},
+  "route_selection": "January only: highest trip count among distinct pickup/drop-off taxi-zone IDs in the stratum; break ties by ascending pickup then drop-off ID. Same-zone trips remain in the stratum denominator.",
+  "rule_selection": "Freeze all January directions; freeze the default-filter subset separately. For the poster rank January one-item pickup borough, day type or time slot to one-item drop-off borough by lift then support, followed by lexical tie-break.",
+  "clock": "TLC local pickup wall time. The outcomes are trip counts and shares, not per-elapsed-hour rates.",
+  "analysis_commit": "e8b1479b7e8098411b15dbd5ab5ff8905c227e4e"
+}

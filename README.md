@@ -25,7 +25,7 @@ foreach ($month in '2025-01', '2025-02', '2025-03') {
 .\.venv\Scripts\python.exe -m poster_study validate
 ```
 
-The January rule list and thresholds are in the [discovery lock](poster_study/frozen/lock.json) and [protocol](poster_study/protocol.json). Inspect [monthly rule retention](poster_study/results/retention.csv), [the JFK counts and denominators](poster_study/results/jfk_case.csv), or [all six local routes by month](poster_study/results/retrospective/route_support.csv). To repeat the independent raw-data check, run `.\.venv\Scripts\python.exe -m poster_study.verify` after preparing all three months. Data sources and SHA-256 hashes are recorded in the [manifest](poster_study/results/manifest.json).
+The January rule list and thresholds are in the [discovery lock](poster_study/frozen/lock.json) and [protocol](poster_study/protocol.json). Inspect [monthly rule retention](poster_study/results/retention.csv), [the JFK counts and denominators](poster_study/results/jfk_case.csv), or [all six local routes by month](poster_study/results/retrospective/route_support.csv). To repeat the independent raw-data check, run `.\.venv\Scripts\python.exe -m poster_study.verify` after preparing all three months. It writes its receipt to `tmp/poster_study_verification.json` and reports whether it matches the packaged one; add `--receipt poster_study/verification.json` to replace the packaged receipt. Data sources and SHA-256 hashes are recorded in the [manifest](poster_study/results/manifest.json).
 
 跨月实验使用 1 月发现的候选，直接复算 2、3 月的行程记录。[跨月规则与 JFK 路线结果](poster_study/README.md)
 
@@ -155,7 +155,8 @@ $urbanpulseTestPath = Join-Path (Get-Location) ('tmp/pytest-' + [guid]::NewGuid(
 - 预测目标是下一小时已记录上车行程数，不等于全部真实需求；所有历史特征止于目标小时前一小时。
 - 预测按时间切分且不打乱；验证集选择参数，测试集只在最终重拟合后评价一次。
 - 验证和测试采用滚动一步评价：模型保持固定，已经发生的真实观测可进入后续小时的滞后特征。
-- 海报中的预测指标取自 2025 年 1 月 27–31 日的滚动一步测试。2–3 月的课程验证衡量固定关联规则和路线份额的稳定性。
+- 预测只在一个月数据上评估，测试指标用于验证实现，不足以证明跨月份泛化；不使用对大量零值不稳健的 MAPE。
+- 海报中的预测指标取自 2025 年 1 月 27–31 日的滚动一步测试。2–3 月的课程验证只衡量固定关联规则和路线份额的稳定性，没有在这两个月评估预测模型。
 
 ## 代码导航
 

@@ -19,6 +19,18 @@ def check_hash(path, expected):
         raise ValueError(f"SHA-256 mismatch: {path}")
 
 
+def text_sha256(path):
+    """Hash text with LF line endings, so a Windows checkout with core.autocrlf matches the receipt."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def source_drift(root, receipt):
+    """List the source files and lockfile that differ from those recorded by the clean rebuild."""
+    expected = {**receipt["source_sha256"], "requirements.lock.txt": receipt["requirements_sha256"]}
+    return [name for name, digest in sorted(expected.items())
+            if not (root / name).is_file() or text_sha256(root / name) != digest]
+
+
 def retention(records, months):
     """Match the same January rule in each month, including when different rules fall below the floor."""
     default = {m: set() for m in months}
@@ -49,6 +61,12 @@ def check(study):
     results = study / "results"
     default, poster = retention(rows(results / "all_rules.csv"), months)
     print(f"Verified packaged output hashes. Discovery: {months[0]}; validation: {', '.join(months[1:])}.")
+    changed = source_drift(study.parent, receipt)
+    if changed:
+        print(f"Note: the clean-rebuild receipt predates changes to {', '.join(changed)}. "
+              "Run python -m poster_study.verify to replay the results with the current code.")
+    else:
+        print("Source files and lockfile match the clean-rebuild receipt.")
     for label, (retained, total) in (("Default directions", default), ("Poster directions", poster)):
         print(f"{label} passing in every validation month: {retained}/{total}")
 

@@ -53,7 +53,7 @@ foreach ($month in '2025-01','2025-02','2025-03') {
 }
 ```
 
-只需核对随项目提供的报告数字时，在仓库根目录用 Python 3.12 运行 `python -m poster_study.check`。它校验结果文件的 SHA-256，再按规则前件、后件和路线 ID 匹配各月记录，输出跨月交集及 JFK 的两个分母。可以在没有月度数据库的解压目录运行。
+只需核对随项目提供的报告数字时，在仓库根目录用 Python 3.12 运行 `python -m poster_study.check`。它校验结果文件的 SHA-256，再按规则前件、后件和路线 ID 匹配各月记录，输出跨月交集及 JFK 的两个分母。可以在没有月度数据库的解压目录运行。它还会比较当前源码和依赖锁与[完整重建回执](verification.json)记录的哈希（按 LF 换行计算），代码改动后会提示重新运行验证器。
 
 要从实际行程重新计算，运行以下三条命令。前两条使用已构建的月度快照，只有冻结步骤读取 1 月挖掘出的候选表。验证逐月读取事务明细，先按八个类别字段分组，得到每种篮子的精确行程数，再复算相同前件、后件和交集。旧的仅含 `items` 的事务文件仍按列表分组。
 
@@ -63,4 +63,4 @@ foreach ($month in '2025-01','2025-02','2025-03') {
 .\.venv\Scripts\python.exe -m poster_study.verify
 ```
 
-第三条命令在全新目录中从原始输入、代码和协议重建，重建子进程禁用 Python 网络连接。验证器逐字节比较候选锁、冻结实验和回溯比较产物，再直接从 TLC 原始字段复核海报四条规则、JFK 两套分母、回溯路线的 1 月候选名单及逐月计数。要保留不同配置的实验，可通过 `--frozen` 与 `--output` 指定新路径。[冻结协议](protocol.json) · [候选锁](frozen/lock.json) · [原始实验的输入与产物哈希](results/manifest.json) · [完整重建回执](verification.json)
+第三条命令在全新目录中从原始输入、代码和协议重建，重建子进程禁用 Python 网络连接。验证器逐字节比较候选锁、冻结实验和回溯比较产物，再直接从 TLC 原始字段复核海报四条规则、JFK 两套分母、回溯路线的 1 月候选名单及逐月计数。分层、路线和 1% 门槛取自协议与候选锁，海报四条规则另写独立的 SQL 核对。回执默认写到 `tmp/poster_study_verification.json`，并提示是否与随项目提供的回执一致；确认后加 `--receipt poster_study/verification.json` 才会覆盖它。要保留不同配置的实验，可通过 `--frozen` 与 `--output` 指定新路径。[冻结协议](protocol.json) · [候选锁](frozen/lock.json) · [原始实验的输入与产物哈希](results/manifest.json) · [完整重建回执](verification.json)

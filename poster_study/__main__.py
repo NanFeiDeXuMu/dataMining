@@ -78,12 +78,16 @@ def snapshot(root, month):
 
 def local_route(con, cleaned):
     cfg = POLICY["jfk_stratum"]
-    return con.execute("""
+    top = con.execute("""
         SELECT pickup_zone_id, dropoff_zone_id, min(pickup_zone), min(dropoff_zone), count(*) AS trips
         FROM read_parquet(?) WHERE pickup_borough = ? AND hour(pickup_time) BETWEEN ? AND ?
           AND pickup_zone_id <> dropoff_zone_id
         GROUP BY pickup_zone_id, dropoff_zone_id ORDER BY trips DESC, pickup_zone_id, dropoff_zone_id LIMIT 1
     """, [str(cleaned), cfg["pickup_borough"], cfg["first_hour"], cfg["last_hour"]]).fetchone()
+    if top is None:
+        raise ValueError(f"No trips between distinct zones from {cfg['pickup_borough']} "
+                         f"at {cfg['first_hour']}:00-{cfg['last_hour']}:59 in {cleaned}")
+    return top
 
 
 def freeze(root, folder):
@@ -118,6 +122,13 @@ def freeze(root, folder):
             "route": {"pickup": pickup, "dropoff": dropoff, "pickup_name": pickup_name,
                       "dropoff_name": dropoff_name, "january_count": trips},
         })
+
+
+def retention_row(month, cohort, subset, passing):
+    """Summarize one frozen cohort; an empty cohort has no retention rate (NaN), not a crash."""
+    size, retained = int(np.sum(subset)), int(np.sum(subset & passing))
+    return {"month": month, "cohort": cohort, "frozen_directions": size, "retained": retained,
+            "below_threshold": size - retained, "retention": retained / size if size else float("nan")}
 
 
 def recount(baskets, candidates):
@@ -215,10 +226,7 @@ def validate(root, frozen, output):
         frame["passes_default"] = default
         all_frames.append(frame)
         for name, passing in zip(cohorts, [support, default, spatial, spatial], strict=True):
-            subset = cohorts[name]
-            size, retained = int(np.sum(subset)), int((subset & passing).sum())
-            summaries.append({"month": month, "cohort": name, "frozen_directions": size,
-                              "retained": retained, "below_threshold": size-retained, "retention": retained/size})
+            summaries.append(retention_row(month, name, cohorts[name], passing))
         routes.extend({"month": month, **row} for row in routed)
     complete = pd.concat(all_frames, ignore_index=True)
     poster = complete[complete.poster_rank.gt(0)].sort_values(["month", "poster_rank"])

@@ -1,9 +1,14 @@
+import hashlib
+import math
+
 import duckdb
 import pandas as pd
 import pytest
 
-from poster_study.__main__ import compare_routes, passes, publish, recount, route_counts
-from poster_study.check import retention
+from poster_study.__main__ import (compare_routes, local_route, passes, publish, recount, retention_row,
+                                   route_counts)
+from poster_study.check import retention, source_drift, text_sha256
+from poster_study.verify import qualifies
 from urbanpulse.patterns import BASKET_COLUMNS, read_weighted_baskets
 
 
@@ -105,3 +110,38 @@ def test_route_comparison_with_fixed_candidates_and_changing_denominators(tmp_pa
     assert pd.isna(route.loc["2025-03", "stratum_support"])
     vanished = cohort[cohort.dropoff_zone_id.eq(161) & cohort.month.eq("2025-02")].iloc[0]
     assert vanished.matched_trips == vanished.stratum_support == 0
+
+
+def test_empty_cohort_reports_no_rate_instead_of_crashing():
+    empty = retention_row("2025-02", "poster_four", pd.Series([False, False]), pd.Series([True, False]))
+    assert (empty["frozen_directions"], empty["retained"], empty["below_threshold"]) == (0, 0, 0)
+    assert math.isnan(empty["retention"])
+    full = retention_row("2025-02", "all", pd.Series([True, True]), pd.Series([True, False]))
+    assert (full["retained"], full["retention"]) == (1, 0.5)
+
+
+def test_freeze_route_rejects_an_empty_stratum(tmp_path):
+    path = tmp_path / "cleaned.parquet"
+    pd.DataFrame({"pickup_zone_id": [161], "dropoff_zone_id": [230], "pickup_zone": ["Midtown"],
+                  "dropoff_zone": ["Times Sq"], "pickup_borough": ["Manhattan"],
+                  "pickup_time": pd.to_datetime(["2025-01-02 17:00"])}).to_parquet(path, index=False)
+    with duckdb.connect() as con, pytest.raises(ValueError, match="No trips between distinct zones"):
+        local_route(con, path)
+
+
+def test_raw_route_floor_is_exact_and_needs_a_stratum():
+    assert qualifies(1, 100, 200)          # exactly 1% locally
+    assert not qualifies(2, 100, 200)      # exactly 1% city-wide is not "below"
+    assert not qualifies(1, 101, 200)
+    assert not qualifies(0, 0, 5)
+
+
+def test_source_drift_ignores_line_endings_and_lists_changed_files(tmp_path):
+    lf = hashlib.sha256(b"x = 1\n").hexdigest()
+    (tmp_path / "a.py").write_bytes(b"x = 1\r\n")
+    (tmp_path / "requirements.lock.txt").write_bytes(b"x = 1\n")
+    receipt = {"source_sha256": {"a.py": lf, "gone.py": lf}, "requirements_sha256": lf}
+    assert text_sha256(tmp_path / "a.py") == lf
+    assert source_drift(tmp_path, receipt) == ["gone.py"]
+    (tmp_path / "a.py").write_bytes(b"x = 2\n")
+    assert source_drift(tmp_path, receipt) == ["a.py", "gone.py"]

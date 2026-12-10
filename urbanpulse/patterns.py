@@ -13,6 +13,20 @@ import pandas as pd
 from .config import PATTERN_CONFIG, PATTERN_FIELDS, PatternConfig
 
 
+BASKET_COLUMNS = ("day_item", "time_item", "pickup_item", "dropoff_item", "distance_item",
+                  "amount_item", "payment_item", "passenger_item")
+BASKET_FIELDS_SQL = ", ".join(BASKET_COLUMNS)
+
+
+def read_weighted_baskets(con, parquet):
+    """Read trip-level rows; group the scalar fields before materializing each distinct list."""
+    path = str(parquet)
+    if set(BASKET_COLUMNS).issubset(con.read_parquet(path).columns):
+        return con.execute(f"SELECT [{BASKET_FIELDS_SQL}], count(*) FROM read_parquet(?) "
+                           f"GROUP BY {BASKET_FIELDS_SQL}", [path]).fetchall()
+    return con.execute("SELECT items, count(*) FROM read_parquet(?) GROUP BY items", [path]).fetchall()
+
+
 def _transactions(baskets):
     normalized = []
     for items, weight in baskets:
@@ -268,11 +282,11 @@ def build_pattern_assets(con, run: Path, source_columns, config: PatternConfig =
                     ELSE '乘客=3+' END AS passenger_item
             FROM cleaned
         )
-        SELECT *, [day_item, time_item, pickup_item, dropoff_item, distance_item,
-            amount_item, payment_item, passenger_item] AS items
+        SELECT *, [{BASKET_FIELDS_SQL}] AS items
         FROM bucketed
     """)
-    con.execute("CREATE TABLE transaction_baskets AS SELECT items, count(*)::BIGINT AS transaction_count FROM trip_transactions GROUP BY items")
+    con.execute(f"CREATE TABLE transaction_baskets AS SELECT [{BASKET_FIELDS_SQL}] AS items, "
+                f"count(*) AS transaction_count FROM trip_transactions GROUP BY {BASKET_FIELDS_SQL}")
     transaction_count = con.execute("SELECT count(*) FROM trip_transactions").fetchone()[0]
     baskets = [(items, count) for items, count in con.execute(
         "SELECT items, transaction_count FROM transaction_baskets ORDER BY items").fetchall()]

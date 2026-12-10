@@ -1,0 +1,72 @@
+{
+  "lock_sha256": "2f7014e073567ee3d22e041b56d07b90aa168563bfffc369c7c234ef1f734f97",
+  "output_sha256": {
+    "all_rules.csv": "17acd850ce6ad0099c7c251cbf47048894198828225bb998bc15f3a72845ecef",
+    "jfk_case.csv": "c530b24be9ac2b229a27e29120e6c690906db7e0d0b5797c5379a1c849da43a2",
+    "poster_rules.csv": "25bbf7b3ff3b9ac056fe5f98b42a034259f9a5225c967dfe0e3f661f999073a5",
+    "retention.csv": "80dd623232a579357c14c34f161f5907dbe92f1f45977a3084806a879255d98f"
+  },
+  "protocol": {
+    "analysis_commit": "e8b1479b7e8098411b15dbd5ab5ff8905c227e4e",
+    "clock": "TLC local pickup wall time. The outcomes are trip counts and shares, not per-elapsed-hour rates.",
+    "default_min_confidence": 0.35,
+    "discovery": "2025-01",
+    "jfk_stratum": {
+      "first_hour": 16,
+      "last_hour": 19,
+      "pickup_borough": "Queens"
+    },
+    "max_items": 3,
+    "min_lift": 1.05,
+    "min_support": 0.01,
+    "poster_top_k": 4,
+    "prior_exposure": {
+      "2025-02": "Poster rules and JFK case checked during the earlier review.",
+      "2025-03": "Added before inspecting outcomes."
+    },
+    "route_selection": "January only: highest trip count among distinct pickup/drop-off taxi-zone IDs in the stratum; break ties by ascending pickup then drop-off ID. Same-zone trips remain in the stratum denominator.",
+    "rule_selection": "Freeze all January directions; freeze the default-filter subset separately. For the poster rank January one-item pickup borough, day type or time slot to one-item drop-off borough by lift then support, followed by lexical tie-break.",
+    "validation": [
+      "2025-02",
+      "2025-03"
+    ]
+  },
+  "sources": {
+    "2025-01": {
+      "taxi_zone_lookup.csv": {
+        "bytes": 12331,
+        "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+        "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+      },
+      "yellow_tripdata_2025-01.parquet": {
+        "bytes": 59158238,
+        "sha256": "9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a",
+        "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet"
+      }
+    },
+    "2025-02": {
+      "taxi_zone_lookup.csv": {
+        "bytes": 12331,
+        "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+        "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+      },
+      "yellow_tripdata_2025-02.parquet": {
+        "bytes": 60343086,
+        "sha256": "037cba555a73663f3a51a2c27816e40e3feb364769942bdf122b9da31e377bd3",
+        "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-02.parquet"
+      }
+    },
+    "2025-03": {
+      "taxi_zone_lookup.csv": {
+        "bytes": 12331,
+        "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+        "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+      },
+      "yellow_tripdata_2025-03.parquet": {
+        "bytes": 69964745,
+        "sha256": "20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186",
+        "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet"
+      }
+    }
+  }
+}

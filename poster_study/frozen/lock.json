@@ -1,0 +1,37 @@
+{
+  "cleaning_rules": [
+    "missing_time",
+    "invalid_duration",
+    "outside_month",
+    "invalid_distance",
+    "missing_amount",
+    "unknown_pickup",
+    "unknown_dropoff"
+  ],
+  "default_count": 887,
+  "discovery": "2025-01",
+  "input": {
+    "taxi_zone_lookup.csv": {
+      "bytes": 12331,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+      "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+    },
+    "yellow_tripdata_2025-01.parquet": {
+      "bytes": 59158238,
+      "sha256": "9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet"
+    }
+  },
+  "poster_count": 4,
+  "protocol_sha256": "dd20052b2294e1e38cfb4c02df8169f79394ab1f53060b8078081c4cb8268910",
+  "route": {
+    "dropoff": 230,
+    "dropoff_name": "Times Sq/Theatre District",
+    "january_count": 1735,
+    "pickup": 132,
+    "pickup_name": "JFK Airport"
+  },
+  "rule_count": 5182,
+  "rules_sha256": "73cf363c4d343857fe628bc8490bb9f54f4942448ef2000d93c849202a7cb376",
+  "spatial_count": 6
+}

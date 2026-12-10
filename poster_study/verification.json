@@ -15,7 +15,7 @@
       "route_support.csv": "3fdb1825e494aa726a5a0b83e9fe5de162f2299b05a3989562646f1e293ebb04"
     }
   },
-  "python": "3.12.13",
+  "python": "3.12.14",
   "python_socket_networking_blocked_in_rebuild": true,
   "raw_checks": "Each case checked N, nA, nB, nAB; four poster directions and two JFK denominators.",
   "raw_recount_cases_per_month": {
@@ -27,10 +27,10 @@
   "retrospective_raw_route_months_checked": 18,
   "source_sha256": {
     "poster_study/__init__.py": "1df0192a60908b1247a5843b408215b78d5fcd6611179194956937127de9e833",
-    "poster_study/__main__.py": "a61781b935077e5f549575827b65c1dc3a5e2303191bb0e22ca0372903d4b598",
-    "poster_study/check.py": "621632195382e5cf8e0050d1c17439b2b0418cf72e3d11f6da801c7be8164843",
+    "poster_study/__main__.py": "b47a8bc01150de290bbfaf7ccdd8b62790b89ac0a3a4becac6c1498aef7902c1",
+    "poster_study/check.py": "a58d3c34f0d355b6c23e62b3f6f010f95d890f6cb428fc5ca5416adc5e1705b9",
     "poster_study/route_comparison.sql": "b7bf8ebe44eba6e6f4cab932f2cbc3757e3d8c596790c016fc7f11ac970d66ef",
-    "poster_study/verify.py": "0269a5f50a019b8e7e90ccee881d00533c6e8adf9d916c487b6d47bb2c1f89e2",
+    "poster_study/verify.py": "3486338600ccaa85a32191a43b64a372f815101cf225e509edc1a6334c907b02",
     "urbanpulse/__init__.py": "1099b578724d36ecaaa1b843a0170cbd715cc59e96d89b7eb8ff679247211812",
     "urbanpulse/__main__.py": "7d2d2efa43d7ee819108a36aa024cf187989398e1b63a9551a31fe5d9405e8e8",
     "urbanpulse/analytics.py": "1ac44f2f4afcf89b6aea51257295b77e9370ebf5aaeabd212768886bb2463960",

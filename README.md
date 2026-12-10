@@ -31,7 +31,7 @@ The January rule list and thresholds are in the [discovery lock](poster_study/fr
 
 ## 项目状态
 
-当前版本 v0.3.1：双向置信度、Kulc、IR、四格列联表、独立计数核对、分页和完整导出，以及下一小时区域行程数预测、严格时间切分和误差回溯。已完成范围与真实结果见 [当前状态](CURRENT_STATUS.md)，后续工作见 [L3/L4 优化路线](docs/L3_L4_OPTIMIZATION_ROADMAP.md)。
+项目已于 2026-12-10 收尾，最终版本 v0.3.1：双向置信度、Kulc、IR、四格列联表、独立计数核对、分页和完整导出，以及下一小时区域行程数预测、严格时间切分和误差回溯。已完成范围、真实结果和未实施的计划见 [当前状态](CURRENT_STATUS.md)；[L3/L4 优化路线](docs/L3_L4_OPTIMIZATION_ROADMAP.md) 的阶段二、三未实施，保留作参考。
 
 ## 快速运行
 

@@ -13,3 +13,7 @@ reports/generated/
 /L*-*.pdf
 /L*-*.pptx
 /Chap*-*.pdf
+
+# Submission staging copy (its contents ship inside Group_24_Project.zip) and local page previews.
+/submission/Group_24_Project/
+/submission/build/*.jpg

@@ -199,7 +199,7 @@ def table(header, rows, widths_cm, text, size=9.5, align=None, bold_rows=()):
 def reference(number, text):
     p = para(f"[{number}] {text}")
     pf = p.paragraph_format
-    pf.left_indent = Cm(0.75); pf.first_line_indent = Cm(-0.75); pf.space_after = Pt(3)
+    pf.left_indent = Cm(0.75); pf.first_line_indent = Cm(-0.75); pf.space_after = Pt(1.8)
     return p
 
 
@@ -215,15 +215,16 @@ para("New York City's yellow taxis record millions of trips every month, each wi
      "patterns found in one month still hold in the following months?")
 para("We built *UrbanPulse*, a reproducible pipeline over the January–March 2025 yellow-taxi records. Our "
      "contributions are: (i) a cleaning stage that attaches 13 Boolean quality flags to each record instead of "
-     "deleting rows, with 7 of them defining the default clean view; (ii) a weighted-basket encoding that compresses "
-     "3.45 million January trips into 14,074 distinct baskets with exact counts, mined by our own weighted Apriori "
-     "and FP-Growth implementations, which must return identical results; (iii) rule evaluation that keeps the full "
-     "2×2 contingency counts, reports lift together with the Kulczynski measure (Kulc) and the imbalance ratio (IR), "
-     "and recounts highlighted rules from the trip records; (iv) a next-hour forecasting model with strictly past "
-     "features and a time-ordered split, compared with previous-day and previous-week baselines; and (v) a forward "
-     "validation in which the January rules and a January case study are frozen and then recounted on February and "
-     "March. Every number in this report is produced by the submitted code. A clean offline rebuild from the raw "
-     "files reproduces every result file byte for byte.")
+     "deleting rows, with 7 of them defining the default clean view; (ii) a weighted-basket encoding that "
+     "compresses 3.45 million January trips into 14,074 distinct baskets with exact counts, mined by our own "
+     "weighted Apriori and FP-Growth implementations, which must return identical results; (iii) rule "
+     "evaluation that keeps the full 2×2 contingency counts, reports lift together with the Kulczynski measure "
+     "(Kulc) and the imbalance ratio (IR), and recounts highlighted rules from the trip records; (iv) a "
+     "next-hour forecasting model with strictly past features and a time-ordered split, compared with "
+     "previous-day and previous-week baselines; and (v) a forward validation in which the January rules and a "
+     "January case study are frozen and then recounted in February and March. An offline rebuild from the raw "
+     "trips reproduced all eight files in the frozen-rule and validation results. Forecast scores can vary "
+     "slightly between machines.")
 
 # ---------------------------------------------------------------- 2. Related work
 h1("2. Related Work")
@@ -285,13 +286,14 @@ para("**Quality flags and cleaning.** Each record receives 13 Boolean flags inst
      "passenger count) are kept for inspection but not excluded, because they can be genuine short trips, refunds or "
      "long airport runs. In January the default rules exclude 29,827 of 3,475,226 records (0.86%); one record can "
      "carry several flags.")
-para("**Encoding and weighted mining.** Distance, total amount and passenger count are binned as in Table 2. Missing "
-     "passenger counts and payment types become their own items instead of being imputed, so missingness itself can be "
-     "mined. Merging identical baskets reduces January from 3,445,399 transactions to 14,074 weighted baskets (245× "
-     "fewer) while keeping every support count exact. Weighted Apriori and weighted FP-Growth run on the same baskets, "
-     "and the build fails unless they return the same itemsets with the same counts. Every rule direction inside the "
-     "frequent itemsets is saved with its four contingency counts. Display thresholds are applied at query time, so "
-     "changing a threshold never requires mining again.")
+para("**Encoding and weighted mining.** Distance, total amount and passenger count are binned as in Table 2. "
+     "Missing passenger counts have their own item. The frozen payment encoding pools code 0 (Flex Fare) with "
+     "other unlisted or missing values. For interpretation we return to the original field. In January, "
+     "3,445,399 trips reduce to 14,074 weighted baskets (245× fewer). Apriori and FP-Growth must return "
+     "identical itemsets and counts on these baskets. For each rule direction we store the four counts: trips "
+     "with both itemsets, with the first alone, with the second alone and with neither. Display thresholds can "
+     "be changed at query time. Discovering itemsets below the original 1% support floor requires another "
+     "mining run.")
 para("**Evidence tracing.** For any selected rule, the application recounts *n*(*A*), *n*(*B*), *n*(*AB*) and *N* "
      "from the trip-level table with separate SQL, compares them with the stored counts and shows example trips. The "
      "four poster rules and the case-study counts are also recounted from the raw TLC fields with independent SQL.")
@@ -301,11 +303,12 @@ para("**Forecasting.** Pickups are aggregated into a complete zone × hour grid 
      "encodings of hour and weekday; a weekend flag; and one-hot borough. Every window ends at hour *h* − 1. The model "
      "is scikit-learn's HistGradientBoostingRegressor [16] with Poisson loss, which suits non-negative counts. The "
      "baselines predict *y*(*z*, *h* − 24) (previous day) and *y*(*z*, *h* − 168) (previous week).")
-para("**Forward validation.** A protocol file fixes the discovery month, thresholds, rule cohorts and route-selection "
-     "rule, and a lock file stores the January rule list and its hash. Validation recounts each frozen rule from the "
-     "month's complete transactions rather than from that month's own mined rules, so rules below the mining floor are "
-     "still counted. A replay script copies only the raw files and source code into a fresh directory, rebuilds all "
-     "three months with network access disabled and compares every output byte for byte.")
+para("**Forward validation.** A protocol file fixes the discovery month, thresholds, rule cohorts and "
+     "route-selection rule, and a lock file stores the January rule list and its hash. Validation recounts "
+     "each frozen rule from the month's complete transactions rather than from that month's own mined rules, "
+     "so rules below the mining floor are still counted. A replay script copies only the raw files and source "
+     "code into a fresh directory, rebuilds all three months offline, and checks the eight frozen-rule and "
+     "validation files byte for byte.")
 
 # ---------------------------------------------------------------- 5. Experiments
 h1("5. Experiments")
@@ -331,7 +334,7 @@ table(["Field", "Items"],
        ["Drop-off borough", "same as pickup borough"],
        ["Distance", "zero; < 2 mi; 2–5 mi; 5–15 mi; ≥ 15 mi"],
        ["Total amount", "negative; < $15; $15–30; $30–75; ≥ $75"],
-       ["Payment type", "credit card; cash; no charge; dispute; unknown; voided; other or missing"],
+       ["Payment type", "credit card, cash, no charge, dispute, unknown, voided, other/missing (includes Flex Fare)"],
        ["Passengers", "missing; 0; 1; 2; 3 or more"]],
       [3.2, 12.0], "Table 2. The eight categorical fields of a trip transaction (one item per field).",
       align=["left", "left"])
@@ -351,7 +354,7 @@ para("**Forecasting.** In each month, the first seven days only fill the 168-hou
      "covers 8–21 January (88,368 zone-hours), validation 22–26 January (31,560) and testing 27–31 January (31,560 = "
      "263 zones × 120 hours). February (training 8–19, validation 20–23, test 24–28) and March (8–21, 22–26, 27–31) "
      "follow the same procedure. Three hyper-parameter settings are compared on validation (Appendix Table A2). The "
-     "best is refit on training plus validation and evaluated once on the test week. Evaluation is rolling one-step: "
+     "best is refit on training plus validation and evaluated once on the five test days. Evaluation is rolling one-step: "
      "the model stays fixed, while observed counts up to *h* − 1 update its lag features. Metrics are MAE, RMSE and "
      "WAPE = Σ|*y* − *ŷ*| / Σ*y* over all test zone-hours.")
 para("**Forward validation.** We follow four cohorts of January directions: all 5,182 directions (support ≥ 1%); "
@@ -364,16 +367,16 @@ para("**Case study.** Among January Queens pickups from 16:00 to 19:59, the most
      "JFK Airport (zone 132) → Times Sq/Theatre District (zone 230). This route and time window are recounted in every "
      "month under two denominators: all trips in the city (city support) and all Queens pickups from 16:00 to 19:59 "
      "(stratum support).")
-para("**Integrity checks.** The project has 69 automated tests, including small counter-examples for the algorithms, "
-     "the pipeline and the pages. The offline replay compares all outputs byte for byte, and independent SQL on the raw "
-     "TLC fields recounts the four poster rules and both case-study denominators in each month (18 cases) and the six "
-     "retrospective routes in each month (18 route-months).")
+para("**Integrity checks.** The project has 69 automated tests covering the algorithms, pipeline and "
+     "application. The offline replay compares eight frozen-rule and validation files byte for byte. "
+     "Independent SQL queries on the raw TLC fields recount four poster rules and two case-study denominators "
+     "per month (18 checks), plus six retrospective routes per month (18 route-months).")
 
 h2("5.3 Results and Analysis")
-para("**Mining correctness and cost.** In all three months Apriori and FP-Growth returned identical itemsets and "
-     "counts (1,068, 1,090 and 1,147 itemsets). On the weighted baskets both finish in under a second (January: "
-     "Apriori 0.59 s, FP-Growth 0.27 s). The basket compression, rather than the choice of algorithm, is what makes "
-     "exact mining of millions of trips cheap.")
+para("**Mining correctness and cost.** Apriori and FP-Growth returned identical itemsets and counts in all "
+     "three months (1,068, 1,090 and 1,147 itemsets). On the 14,074 weighted January baskets, one recorded run "
+     "took 0.59 s for Apriori and 0.27 s for FP-Growth. These timings cover the mining step only. We did not "
+     "benchmark either algorithm on uncompressed trips.")
 para("**Rules.** Table 3 lists the four spatio-temporal rules highlighted on the poster and two rules that reflect "
      "how trips are recorded rather than how people travel. Figure 3 compares each poster rule's confidence with the "
      "base rate of its consequent. The strongest spatial pattern is locality: 58.8% of Brooklyn pickups end in "
@@ -396,12 +399,12 @@ table(["Rule A ⇒ B", "n(AB)", "Support", "Conf.", "P(B)", "Lift", "Kulc", "IR"
 figure(FIG_POSTER / "03_rule_evidence.png", 11.0,
        "Figure 3. Poster rules: confidence P(drop-off | condition) against the drop-off borough's share of all trips, "
        "with lift on the right (January 2025).")
-para("Several of the highest-lift rules describe recording practice rather than mobility. *Negative amount ⇒ "
-     "disputed payment* has lift 27.1 and Kulc 0.54, because refunds and adjustments are recorded together with "
-     "disputes. Likewise, 59.7% of Brooklyn pickups have no passenger count (lift 3.8), and in these trips the payment "
-     "type is missing as well: the rule with both items as consequent has the same count, 39,396. We did not "
-     "establish why these values are missing. Keeping missingness as explicit items makes such patterns visible, "
-     "and we report them separately rather than reading them as travel behaviour.")
+para("Some high-lift rules concern how fares and passengers are recorded. Negative amounts co-occur with "
+     "disputed payments (lift 27.1, Kulc 0.54). In January, 39,396 Brooklyn pickups (59.7%) lack a passenger "
+     "count. All 39,396 have payment code 0, which TLC defines as a Flex Fare trip [19]. Across all cleaned "
+     "trips, the records with missing passenger counts exactly match the Flex Fare records in each month: "
+     "539,187 in January, 806,034 in February and 915,182 in March. The fields identify the same trips here. "
+     "The data do not establish why the passenger counts were omitted.")
 para("**Forecasting.** Table 4 shows that in January boosting reduces test WAPE from 23.0% for the previous-week "
      "baseline to 18.2%, a 21.0% relative reduction. It also has the lowest MAE (3.39 against 4.30) and RMSE (11.28 "
      "against 14.20). The previous-day baseline is worst (29.6%) because it carries weekday–weekend differences into "
@@ -421,18 +424,16 @@ table(["Month", "Model", "MAE", "RMSE", "WAPE"],
        ["", "Previous week (lag 168 h)", "5.22", "15.31", "24.0%"],
        ["", "**Poisson boosting**", "**3.97**", "**11.64**", "**18.3%**"]],
       [2.4, 5.0, 2.0, 2.0, 2.0],
-      "Table 4. Next-hour pickups per zone on each month's test week (31,560 zone-hours each). Lower is better.",
+      "Table 4. Next-hour pickups per zone on each month's five test days (31,560 zone-hours each). Lower is better.",
       align=["left", "left", "right", "right", "right"])
-para("**Forward validation.** Figure 4 shows retention of the frozen January rules. Of the 887 default-view "
-     "directions, 827 pass in February and 829 in March, and the same 811 (91.4%) pass in both months. All 6 "
-     "spatio-temporal directions and all 4 poster rules pass in both months. Of all 5,182 directions, 96.3% (February) "
-     "and 97.8% (March) still reach 1% support; this is a weaker condition than support, confidence and lift together. "
-     "Retained rules still drift (Figure 4b). Brooklyn → Brooklyn lift falls from 14.4 to 11.6 while its confidence "
-     "rises from 58.8% to 62.0%. The cause is the base rate: Brooklyn's share of all drop-offs grows from 4.09% to "
-     "5.33%, faster than the within-Brooklyn share, so lift falls even though the rule becomes more reliable. Rules "
-     "close to a threshold are the ones that drop out. For example, *Queens pickup ⇒ {1 passenger, 5–15 mi}* has "
-     "confidence 36.1%, 34.3% and 33.1% in the three months and so fails the 35% threshold after January, even though "
-     "its lift stays above 4.")
+para("**Forward validation.** Of the 887 January default-view directions, 827 pass in February, 829 in March "
+     "and 811 (91.4%) in both (Figure 4). Each of the other 76 falls below a single type of threshold in at "
+     "least one month: confidence for 31, lift for 25 and support for 20. For example, the rule linking Queens "
+     "pickups to one passenger and a 5–15 mi trip retains lift above 4, but confidence falls from 36.1% to "
+     "34.3% and 33.1%, below the 35% cutoff. All six spatial or time-based directions, including the four "
+     "poster rules, pass in both months. Of all 5,182 directions, 96.3% and 97.8% still meet the support floor "
+     "alone. Even retained rules drift: Brooklyn-to-Brooklyn confidence rises from 58.8% to 62.0%, but lift "
+     "falls from 14.4 to 11.6 as Brooklyn’s share of all drop-offs grows from 4.09% to 5.33%.")
 figure(FIG_REPORT / "fig_cross_month.png", 15.5,
        "Figure 4. Forward validation. (a) Share of each frozen January cohort that still passes its thresholds in "
        "February and March. (b) Lift of the four poster rules by month.")
@@ -452,27 +453,28 @@ table(["Month", "Route trips", "City N", "City support", "Stratum N", "Stratum s
        ["March", "2,345", "4,095,210", "0.057%", "93,404", "2.51%", "1.20"]],
       [2.2, 2.0, 2.4, 2.2, 2.2, 2.5, 2.2],
       "Table 5. JFK Airport → Times Sq/Theatre District, pickups 16:00–19:59, under two denominators.", size=9.5)
-para("**Reproducibility.** The offline replay rebuilt all three months from the raw files and reproduced the frozen "
-     "January rule list and every result file byte for byte. The independent raw-SQL recounts matched in all 18 "
-     "headline cases and 18 route-months, and all 69 tests pass.")
+para("**Reproducibility.** An offline rebuild from raw TLC files reproduced all eight frozen-rule and "
+     "validation files byte for byte. All 18 headline recounts, 18 route-month recounts and 69 automated tests "
+     "passed. Forecast scores are compared numerically across runs.")
 
 # ---------------------------------------------------------------- 6. Conclusion
 h1("6. Conclusion and Limitations")
-para("**Findings.** (1) Exact association mining over millions of trips is cheap once identical transactions are "
-     "merged, and two independent algorithms that must agree give a simple correctness check. (2) The strongest travel "
-     "rules express locality: trips that start in Brooklyn or Queens tend to stay there. Several of the highest-lift "
-     "rules instead reflect recording practice, such as refunds with disputes and missing passenger counts. Reporting "
-     "Kulc, IR and both confidences next to lift separates strong two-way relationships from imbalanced ones. (3) A "
-     "Poisson gradient-boosting model with past-only features reduces next-hour WAPE by 21–29% relative to the "
-     "previous-week baseline in each of three months. (4) Frozen January rules are largely stable over the next two "
-     "months: 811 of 887 default-view directions pass in both. Lift, however, drifts with base rates, and rules near a "
-     "threshold flip, so a threshold should be read as an approximate boundary.")
-para("**Limitations.** The data cover three consecutive winter-to-spring months of yellow taxis only, with no "
-     "seasonal cycle, green taxis or ride-hailing. Rules use boroughs with a 1% support floor, so zone-level patterns "
-     "appear only in the case study. Retention is descriptive: there are no significance tests or multiple-comparison "
-     "corrections, and February was partly seen before the protocol was frozen. Forecasting is evaluated within each "
-     "month, uses no weather or event data, and predicts recorded trips rather than demand. All times are local wall "
-     "time, so the March daylight-saving change leaves one 23-hour day.")
+para("**Findings.** (1) Weighted baskets preserve exact trip counts, and comparing Apriori with FP-Growth "
+     "checks both implementations. (2) Brooklyn and Queens pickups are more likely to end in their own borough "
+     "than the citywide drop-off shares suggest. Other high-lift rules describe recording patterns, including "
+     "negative amounts with disputes and the overlap between Flex Fare and missing passenger counts. The two "
+     "directional confidences, Kulc and IR help distinguish reciprocal associations from imbalanced ones. The "
+     "JFK–Times Square route accounts for only 0.05% of all January trips but 2.40% of Queens pickups from "
+     "16:00 to 19:59. Its within-stratum lift is only 1.03. (3) Boosting reduces next-hour WAPE by 21–29% "
+     "relative to the previous-week baseline in three separate within-month tests. (4) Of 887 frozen January "
+     "directions, 811 pass in both later months. Changes in the underlying drop-off shares can still shift a "
+     "retained rule’s lift.")
+para("**Limitations.** The study covers three consecutive months of yellow taxis. Borough-level rules with a "
+     "1% support floor omit many zone-level routes. We report retention descriptively, without significance "
+     "tests or adjustment for multiple comparisons. Some February results were seen before the protocol was "
+     "fixed. Forecasts predict recorded trips, use no weather or event data and were evaluated within each "
+     "month. The grid uses local clock labels: it gives all 263 zones a zero at 02:00 on 9 March, when clocks "
+     "skipped that hour. This artificial hour can enter the lag and rolling features.")
 para("**Possible improvements.** Zone-level and time-stratified mining with lower floors; holdout significance "
      "tests for rules [8]; training forecasts on one month and testing on the next; residual-based anomaly detection "
      "on the zone × hour grid; and external covariates such as weather and events.")
@@ -482,11 +484,12 @@ h1("7. Disclosures")
 h2("External Collaborators")
 para("None.")
 h2("AIGC Use")
-para("The core code and the experimental design were completed independently by the group members. We used Claude "
-     "(Anthropic), an AI assistant, through the Claude Code tool for supporting writing and analysis work: reviewing "
-     "code and fixing the issues it found in the validation scripts, checking results against the output files, "
-     "producing figures, and drafting and editing the text of the poster, the interactive web page and this report. "
-     "All numbers in this report are read from output files that the submitted code regenerates.")
+para("Yixuan Liu developed the report outline and drafted the poster with help from Claude (Anthropic). The "
+     "group also used Claude Code to review validation scripts, check outputs, prepare figures and work on "
+     "text for the report and project web page. Zizhou Huang used Codex (OpenAI) for the supplementary "
+     "cross-month study and for this review of the data, code and report, including corrections to the figure "
+     "exporter and the interpretation of payment codes. Zhike Tang contributed to the experiments, wrote project code, and "
+     "drafted and refined the presentation script.")
 
 # ---------------------------------------------------------------- References
 h1("References")
@@ -529,8 +532,19 @@ refs = [
 for i, text in enumerate(refs, 1):
     reference(i, text)
 
+source = reference(19, "NYC Taxi & Limousine Commission. Data Dictionary – Yellow Taxi Trip Records "
+                       "(payment_type). ")
+link = OxmlElement("w:hyperlink")
+link.set(qn("r:id"), source.part.relate_to(
+    "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True))
+link_run = source.add_run("TLC Yellow Taxi data dictionary (PDF)")
+link_run.underline = True
+link.append(link_run._r)
+source._p.append(link)
+
 # ---------------------------------------------------------------- Appendix
-h1("Appendix")
+h1("Appendix").paragraph_format.page_break_before = True
 table(["Flag", "Condition", "Records", "Share", "Excluded"],
       [["missing_time", "timestamp missing or unparsable", "0", "0.000%", "yes"],
        ["invalid_duration", "drop-off not after pickup", "2,051", "0.059%", "yes"],
